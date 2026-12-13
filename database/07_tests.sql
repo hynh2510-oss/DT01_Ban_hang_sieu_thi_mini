@@ -1,7 +1,7 @@
+
 -- ============================================================================
 -- De tai DT01: Xay dung co so du lieu ban hang sieu thi mini
 -- File: 07_tests.sql
--- Phan cua Tram (cac thanh vien khac tu bo sung ca kiem thu phan minh)
 -- Tac gia: Đoàn Thùy Thảo Trâm
 -- Phan hien co: Ca kiem thu cho phan cua Tram (Schema, Data, fn_ton_kho, trg_tru_kho)
 -- ============================================================================
@@ -266,3 +266,187 @@ END $$;
 \echo '============================================================================'
 \echo 'HOAN TAT KIEM THU PHAN CUA TRAM'
 \echo '============================================================================'
+
+
+-- Tac gia: Phan Thi Thanh Huyen
+-- TC_HH_01: tim "coca" co ket qua
+DO $$
+DECLARE v_so INT;
+BEGIN
+    SELECT COUNT(*) INTO v_so FROM fn_tra_cuu_hang_hoa('coca');
+    IF v_so >= 1 THEN
+        RAISE NOTICE 'PASS [TC_HH_01]: tim "coca" ra % dong.', v_so;
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_HH_01]: khong tim thay hang "coca".';
+    END IF;
+END $$;
+
+-- TC_HH_02: tu khoa khong co -> 0 dong
+DO $$
+DECLARE v_so INT;
+BEGIN
+    SELECT COUNT(*) INTO v_so FROM fn_tra_cuu_hang_hoa('zzzzkhongco');
+    IF v_so = 0 THEN
+        RAISE NOTICE 'PASS [TC_HH_02]: tu khoa khong khop tra ve 0 dong.';
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_HH_02]: mong doi 0, nhan duoc %.', v_so;
+    END IF;
+END $$;
+
+-- TC_TT_01: fn_thanh_tien(3, 10000) = 30000
+DO $$
+DECLARE v_kq NUMERIC;
+BEGIN
+    v_kq := fn_thanh_tien(3, 10000);
+    IF v_kq = 30000 THEN
+        RAISE NOTICE 'PASS [TC_TT_01]: fn_thanh_tien(3, 10000) = %.', v_kq;
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_TT_01]: mong doi 30000, nhan duoc %.', v_kq;
+    END IF;
+END $$;
+
+-- TC_TT_02: so luong NULL -> NULL
+DO $$
+DECLARE v_kq NUMERIC;
+BEGIN
+    v_kq := fn_thanh_tien(NULL, 10000);
+    IF v_kq IS NULL THEN
+        RAISE NOTICE 'PASS [TC_TT_02]: so luong NULL tra ve NULL.';
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_TT_02]: mong doi NULL, nhan duoc %.', v_kq;
+    END IF;
+END $$;
+
+-- TC_Q4_01: cac hang 34..37 deu co trong Q4
+DO $$
+DECLARE v_so INT;
+BEGIN
+    SELECT COUNT(*) INTO v_so FROM hang_hoa
+    WHERE ton_kho < (SELECT AVG(ton_kho) FROM hang_hoa) AND ma_hang IN (34, 35, 36, 37);
+    IF v_so = 4 THEN
+        RAISE NOTICE 'PASS [TC_Q4_01]: ca 4 hang ton thap deu xuat hien.';
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_Q4_01]: mong doi 4, nhan duoc %.', v_so;
+    END IF;
+END $$;
+
+-- TC_VIEW_01: tong thanh_tien trong view khop tong_tien hoa don da_lap
+DO $$
+DECLARE v_view NUMERIC; v_bang NUMERIC;
+BEGIN
+    SELECT COALESCE(SUM(thanh_tien), 0) INTO v_view FROM v_hoa_don_chi_tiet WHERE trang_thai = 'da_lap';
+    SELECT COALESCE(SUM(tong_tien), 0) INTO v_bang FROM hoa_don WHERE trang_thai = 'da_lap';
+    IF v_view = v_bang THEN
+        RAISE NOTICE 'PASS [TC_VIEW_01]: view khop hoa_don, tong = %.', v_view;
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_VIEW_01]: view = %, hoa_don = %.', v_view, v_bang;
+    END IF;
+END $$;
+
+-- TC_Q4_02 (khong hop le): hang ton cao (ma 1, ton 100) khong duoc co trong Q4
+DO $$
+DECLARE v_so INT;
+BEGIN
+    SELECT COUNT(*) INTO v_so FROM hang_hoa
+    WHERE ton_kho < (SELECT AVG(ton_kho) FROM hang_hoa) AND ma_hang = 1;
+    IF v_so = 0 THEN
+        RAISE NOTICE 'PASS [TC_Q4_02]: hang ton cao khong xuat hien trong Q4.';
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_Q4_02]: hang 1 khong duoc co trong Q4.';
+    END IF;
+END $$;
+
+-- TC_Q5_01 (hop le): Q5 tra ve tu 1 den 5 dong
+DO $$
+DECLARE v_so INT;
+BEGIN
+    SELECT COUNT(*) INTO v_so FROM (
+        WITH ban_30_ngay AS (
+            SELECT ct.ma_hang, SUM(ct.so_luong) AS tong_sl
+            FROM chi_tiet_hoa_don ct
+            JOIN hoa_don hd ON hd.ma_hoa_don = ct.ma_hoa_don
+            WHERE hd.trang_thai = 'da_lap'
+              AND hd.ngay_lap >= LOCALTIMESTAMP - INTERVAL '30 days'
+            GROUP BY ct.ma_hang
+        )
+        SELECT 1 FROM ban_30_ngay ORDER BY tong_sl DESC LIMIT 5
+    ) t;
+    IF v_so BETWEEN 1 AND 5 THEN
+        RAISE NOTICE 'PASS [TC_Q5_01]: Q5 tra ve % dong.', v_so;
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_Q5_01]: so dong = %.', v_so;
+    END IF;
+END $$;
+
+-- TC_Q5_02 (khong hop le): doi het hoa don ve qua khu 1 nam -> Q5 rong
+BEGIN;
+UPDATE hoa_don SET ngay_lap = ngay_lap - INTERVAL '1 year';
+DO $$
+DECLARE v_so INT;
+BEGIN
+    SELECT COUNT(*) INTO v_so FROM (
+        WITH ban_30_ngay AS (
+            SELECT ct.ma_hang, SUM(ct.so_luong) AS tong_sl
+            FROM chi_tiet_hoa_don ct
+            JOIN hoa_don hd ON hd.ma_hoa_don = ct.ma_hoa_don
+            WHERE hd.trang_thai = 'da_lap'
+              AND hd.ngay_lap >= LOCALTIMESTAMP - INTERVAL '30 days'
+            GROUP BY ct.ma_hang
+        )
+        SELECT 1 FROM ban_30_ngay
+    ) t;
+    IF v_so = 0 THEN
+        RAISE NOTICE 'PASS [TC_Q5_02]: khong co hoa don trong 30 ngay thi Q5 rong.';
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_Q5_02]: mong doi 0, nhan duoc %.', v_so;
+    END IF;
+END $$;
+ROLLBACK;
+
+-- TC_Q6_01 (hop le): co it nhat 1 khach tren muc trung binh
+DO $$
+DECLARE v_so INT;
+BEGIN
+    WITH chi_tieu AS (
+        SELECT ma_khach, SUM(tong_tien) AS tong_chi
+        FROM hoa_don WHERE trang_thai = 'da_lap' GROUP BY ma_khach
+    )
+    SELECT COUNT(*) INTO v_so FROM chi_tieu
+    WHERE tong_chi > (SELECT AVG(tong_chi) FROM chi_tieu);
+    IF v_so >= 1 THEN
+        RAISE NOTICE 'PASS [TC_Q6_01]: co % khach tren muc trung binh.', v_so;
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_Q6_01]: khong co khach nao tren trung binh.';
+    END IF;
+END $$;
+
+-- TC_Q6_02 (khong hop le): khach 56..60 chua mua hang khong xuat hien trong Q6
+DO $$
+DECLARE v_so INT;
+BEGIN
+    WITH chi_tieu AS (
+        SELECT ma_khach, SUM(tong_tien) AS tong_chi
+        FROM hoa_don WHERE trang_thai = 'da_lap' GROUP BY ma_khach
+    )
+    SELECT COUNT(*) INTO v_so FROM chi_tieu
+    WHERE tong_chi > (SELECT AVG(tong_chi) FROM chi_tieu)
+      AND ma_khach BETWEEN 56 AND 60;
+    IF v_so = 0 THEN
+        RAISE NOTICE 'PASS [TC_Q6_02]: khach chua mua hang khong xuat hien trong Q6.';
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_Q6_02]: co % khach chua mua hang trong Q6.', v_so;
+    END IF;
+END $$;
+
+-- TC_VIEW_02 (khong hop le): view khong duoc lam mat dong chi tiet nao
+DO $$
+DECLARE v_view INT; v_bang INT;
+BEGIN
+    SELECT COUNT(*) INTO v_view FROM v_hoa_don_chi_tiet;
+    SELECT COUNT(*) INTO v_bang FROM chi_tiet_hoa_don;
+    IF v_view = v_bang THEN
+        RAISE NOTICE 'PASS [TC_VIEW_02]: view co du % dong.', v_view;
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_VIEW_02]: view = %, chi tiet = %.', v_view, v_bang;
+    END IF;
+END $$;
