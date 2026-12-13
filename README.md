@@ -56,28 +56,45 @@ Repository dùng để lưu mã nguồn SQL, tài liệu thiết kế và sản 
 ```text
 DT01_Ban_hang_sieu_thi_mini/
 │
-├── README.md
+├── README.md                          Quân (chuẩn bị gói nộp, hướng dẫn chạy)
 │
 ├── database/
-│   ├── 01_schema.sql
-│   ├── 02_data.sql
-│   ├── 03_queries_views.sql
-│   ├── 04_procedures.sql
-│   ├── 05_functions.sql
-│   ├── 06_triggers.sql
-│   └── 07_tests.sql
+│   ├── 01_schema.sql                  Trâm
+│   ├── 02_data.sql                    Trâm
+│   ├── 03_queries_views.sql           Linh (Q1–Q3, mv_doanh_thu_ngay)
+│   │                                  Huyền (Q4–Q6, v_hoa_don_chi_tiet)
+│   ├── 04_procedures.sql              Lũy (sp_nhap_kho)
+│   │                                  Phúc (sp_lap_hoa_don)
+│   │                                  Sang (sp_huy_hoa_don)
+│   │                                  Quân (sp_them_khach_hang)
+│   ├── 05_functions.sql               Linh (fn_doanh_thu)
+│   │                                  Huyền (fn_tra_cuu_hang_hoa, fn_thanh_tien)
+│   │                                  Trâm (fn_ton_kho)
+│   ├── 06_triggers.sql                Lũy (trg_kiem_soat_hang_hoa)
+│   │                                  Trâm (trg_tru_kho)
+│   │                                  Sang (trg_kiem_soat_chi_tiet)
+│   │                                  Quân (trg_chan_xoa_khach_hang)
+│   └── 07_tests.sql                   Mỗi người viết test phần mình, Quân ghép
 │
 ├── erd/
-│   └── database_erd.png
+│   └── database_erd.png               Trâm
 │
 ├── report/
-│   └── Bao_cao_DT01.pdf
+│   └── Bao_cao_DT01.pdf               Linh ghép và định dạng
+│                                      (Lũy: bìa, mục 1–2, 4.2a, 4.4a
+│                                       Trâm: mục 3, 4.3c, 4.4b
+│                                       Linh: mục 4.1a, 4.3a
+│                                       Huyền: mục 4.1b, 4.3b, mục 6
+│                                       Phúc: mục 4.2b, mục 5
+│                                       Sang: mục 4.2c, 4.4c, mục 7
+│                                       Quân: mục 4.2d, 4.4d, phụ lục kiểm thử)
 │
 ├── backup/
-│   └── database.backup
+│   └── database.backup                Quân (pg_dump -Fc và kiểm tra pg_restore)
 │
 └── presentation/
-    └── Slide_DT01.pdf
+    └── Slide_DT01.pdf                 README không ghi rõ người phụ trách,
+                                       cần nhóm thống nhất
 ```
 
 Tên file và thư mục có thể điều chỉnh theo thống nhất của nhóm, nhưng phải bảo đảm dễ hiểu và giữ thứ tự chạy SQL.
