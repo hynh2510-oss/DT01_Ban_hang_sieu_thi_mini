@@ -39,3 +39,39 @@ BEGIN
     RETURN v_ton_kho;
 END;
 $$;
+
+-- ============================================================================
+-- fn_tra_cuu_hang_hoa, fn_thanh_tien
+-- ============================================================================
+
+-- Tac gia: Phan Thi Thanh Huyen 
+-- fn_tra_cuu_hang_hoa: tim hang theo tu khoa trong ten hang (khong phan biet hoa/thuong)
+-- Phan loai: STABLE vi chi doc bang hang_hoa va danh_muc
+CREATE OR REPLACE FUNCTION fn_tra_cuu_hang_hoa(p_tu_khoa TEXT DEFAULT '')
+RETURNS TABLE (
+    ma_hang      INT,
+    ten_hang     VARCHAR(150),
+    ten_danh_muc VARCHAR(100),
+    don_gia      NUMERIC(12, 2),
+    ton_kho      INT
+)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT hh.ma_hang, hh.ten_hang, dm.ten_danh_muc, hh.don_gia, hh.ton_kho
+    FROM hang_hoa hh
+    JOIN danh_muc dm ON dm.ma_danh_muc = hh.ma_danh_muc
+    WHERE hh.ten_hang ILIKE '%' || COALESCE(p_tu_khoa, '') || '%'
+    ORDER BY hh.ma_hang;
+$$;
+-- Tac gia: Phan Thi Thanh Huyen
+-- fn_thanh_tien: tich so luong x don gia
+-- Phan loai: IMMUTABLE vi ket qua chi phu thuoc tham so, khong doc bang
+CREATE OR REPLACE FUNCTION fn_thanh_tien(p_so_luong INT, p_don_gia NUMERIC)
+RETURNS NUMERIC
+LANGUAGE sql
+IMMUTABLE
+AS $$
+    SELECT p_so_luong * p_don_gia;
+$$;
+
