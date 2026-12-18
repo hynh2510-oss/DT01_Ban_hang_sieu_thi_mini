@@ -72,3 +72,58 @@ CREATE TRIGGER trg_tru_kho
     AFTER INSERT ON chi_tiet_hoa_don
     FOR EACH ROW
     EXECUTE FUNCTION trg_fn_tru_kho();
+
+-- ============================================================================
+-- PHAN CUA SANG: Trigger kiem soat sua/xoa chi tiet hoa don
+-- Muc dich: Ngan chan thao tac UPDATE hoac DELETE tren chi_tiet_hoa_don
+--           neu hoa don cha da o trang thai 'da_huy'.
+-- Quy tac nghiep vu: R8 (khong sua/xoa chi tiet cua hoa don da huy).
+-- Su kien: BEFORE UPDATE OR DELETE ON chi_tiet_hoa_don FOR EACH ROW
+-- ============================================================================
+-- Tac gia: Sang
+CREATE OR REPLACE FUNCTION trg_fn_kiem_soat_chi_tiet()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_trang_thai VARCHAR(20);
+BEGIN
+    SELECT trang_thai
+      INTO v_trang_thai
+      FROM hoa_don
+     WHERE ma_hoa_don = OLD.ma_hoa_don;
+
+    IF v_trang_thai = 'da_huy' THEN
+        RAISE EXCEPTION 'Khong the % chi tiet cua hoa don ma % vi hoa don da bi huy.',
+            CASE WHEN TG_OP = 'DELETE' THEN 'xoa' ELSE 'sua' END,
+            OLD.ma_hoa_don;
+    END IF;
+
+    -- Chan luon truong hop UPDATE doi ma_hoa_don sang hoa don khac da bi huy
+    IF TG_OP = 'UPDATE' AND NEW.ma_hoa_don IS DISTINCT FROM OLD.ma_hoa_don THEN
+        SELECT trang_thai
+          INTO v_trang_thai
+          FROM hoa_don
+         WHERE ma_hoa_don = NEW.ma_hoa_don;
+
+        IF v_trang_thai = 'da_huy' THEN
+            RAISE EXCEPTION 'Khong the chuyen chi tiet sang hoa don ma % vi hoa don da bi huy.',
+                NEW.ma_hoa_don;
+        END IF;
+    END IF;
+
+    IF TG_OP = 'DELETE' THEN
+        RETURN OLD;
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_kiem_soat_chi_tiet ON chi_tiet_hoa_don;
+
+-- Tac gia: Sang
+CREATE TRIGGER trg_kiem_soat_chi_tiet
+    BEFORE UPDATE OR DELETE ON chi_tiet_hoa_don
+    FOR EACH ROW
+    EXECUTE FUNCTION trg_fn_kiem_soat_chi_tiet();

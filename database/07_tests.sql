@@ -266,3 +266,299 @@ END $$;
 \echo '============================================================================'
 \echo 'HOAN TAT KIEM THU PHAN CUA TRAM'
 \echo '============================================================================'
+
+-- ============================================================================
+-- PHAN 5: Kiem thu phan cua Sang (sp_huy_hoa_don, trg_kiem_soat_chi_tiet)
+-- Tac gia: Sang
+-- Luu y: Cac ca lam thay doi du lieu duoc boc trong BEGIN ... ROLLBACK de giu
+--        nguyen du lieu mau sach cho toan bo nhom.
+-- ============================================================================
+\echo ''
+\echo '============================================================================'
+\echo 'BAT DAU KIEM THU PHAN CUA SANG (sp_huy_hoa_don, trg_kiem_soat_chi_tiet)'
+\echo '============================================================================'
+
+\echo '[7] Kiem thu thu tuc sp_huy_hoa_don:'
+
+-- TC_HD_HUY_01 (Hop le): Huy hoa don 'da_lap' -> trang thai 'da_huy', hoan kho dung, giu chi tiet
+BEGIN;
+DO $$
+DECLARE
+    v_ma_hd         INT := 1;
+    v_trang_thai    VARCHAR(20);
+    v_so_ct_truoc   INT;
+    v_so_ct_sau     INT;
+    v_tong_ton_truoc INT;
+    v_tong_ton_sau   INT;
+    v_tong_ban      INT;
+    v_thong_bao     TEXT;
+    v_so_lech       INT;
+BEGIN
+    SELECT COUNT(*), COALESCE(SUM(ct.so_luong), 0), COALESCE(SUM(hh.ton_kho), 0)
+      INTO v_so_ct_truoc, v_tong_ban, v_tong_ton_truoc
+      FROM chi_tiet_hoa_don ct
+      JOIN hang_hoa hh ON hh.ma_hang = ct.ma_hang
+     WHERE ct.ma_hoa_don = v_ma_hd;
+
+    CREATE TEMP TABLE tmp_ton_truoc ON COMMIT DROP AS
+    SELECT ct.ma_hang, ct.so_luong, hh.ton_kho AS ton_truoc
+      FROM chi_tiet_hoa_don ct
+      JOIN hang_hoa hh ON hh.ma_hang = ct.ma_hang
+     WHERE ct.ma_hoa_don = v_ma_hd;
+
+    CALL sp_huy_hoa_don(v_ma_hd, v_thong_bao);
+
+    SELECT trang_thai INTO v_trang_thai FROM hoa_don WHERE ma_hoa_don = v_ma_hd;
+
+    SELECT COUNT(*), COALESCE(SUM(hh.ton_kho), 0)
+      INTO v_so_ct_sau, v_tong_ton_sau
+      FROM chi_tiet_hoa_don ct
+      JOIN hang_hoa hh ON hh.ma_hang = ct.ma_hang
+     WHERE ct.ma_hoa_don = v_ma_hd;
+
+    SELECT COUNT(*)
+      INTO v_so_lech
+      FROM tmp_ton_truoc t
+      JOIN hang_hoa hh ON hh.ma_hang = t.ma_hang
+     WHERE hh.ton_kho <> t.ton_truoc + t.so_luong;
+
+    IF v_trang_thai = 'da_huy'
+       AND v_so_ct_sau = v_so_ct_truoc
+       AND v_so_lech = 0
+       AND v_tong_ton_sau = v_tong_ton_truoc + v_tong_ban THEN
+        RAISE NOTICE 'PASS [TC_HD_HUY_01]: %. Tong ton truoc=%, hoan=%, sau=% (giu nguyen % dong chi tiet).',
+            v_thong_bao, v_tong_ton_truoc, v_tong_ban, v_tong_ton_sau, v_so_ct_sau;
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_HD_HUY_01]: trang_thai=%, ct_truoc=%, ct_sau=%, lech=%, ton_truoc=%, ton_sau=%.',
+            v_trang_thai, v_so_ct_truoc, v_so_ct_sau, v_so_lech, v_tong_ton_truoc, v_tong_ton_sau;
+    END IF;
+END $$;
+ROLLBACK;
+
+-- TC_HD_HUY_02 (Vi pham): Huy hoa don khong ton tai (ma 999999) -> bao loi
+DO $$
+DECLARE
+    v_thong_bao TEXT;
+    v_bi_chan   BOOLEAN := FALSE;
+BEGIN
+    BEGIN
+        CALL sp_huy_hoa_don(999999, v_thong_bao);
+    EXCEPTION
+        WHEN raise_exception THEN
+            IF SQLERRM LIKE '%khong ton tai%' THEN
+                v_bi_chan := TRUE;
+                RAISE NOTICE 'PASS [TC_HD_HUY_02]: Da chan huy hoa don khong ton tai (%).', SQLERRM;
+            ELSE
+                RAISE EXCEPTION 'FAIL [TC_HD_HUY_02]: Loi khong dung mong doi: %', SQLERRM;
+            END IF;
+    END;
+
+    IF NOT v_bi_chan THEN
+        RAISE EXCEPTION 'FAIL [TC_HD_HUY_02]: Khong bao loi khi huy hoa don 999999!';
+    END IF;
+END $$;
+
+-- TC_HD_HUY_03 (Vi pham - Huy trung): Huy hoa don da huy (ma 201 va huy lan 2 sau khi huy) -> bao loi, khong hoan kho lan 2
+BEGIN;
+DO $$
+DECLARE
+    v_thong_bao      TEXT;
+    v_bi_chan_201    BOOLEAN := FALSE;
+    v_bi_chan_lan_2  BOOLEAN := FALSE;
+    v_ton_sau_lan_1  INT;
+    v_ton_sau_lan_2  INT;
+    v_ma_hang_mau    INT;
+BEGIN
+    -- Truong hop 3a: Hoa don 201 da o trang thai 'da_huy' trong du lieu mau
+    BEGIN
+        CALL sp_huy_hoa_don(201, v_thong_bao);
+    EXCEPTION
+        WHEN raise_exception THEN
+            IF SQLERRM LIKE '%da duoc huy truoc do%' THEN
+                v_bi_chan_201 := TRUE;
+            ELSE
+                RAISE EXCEPTION 'FAIL [TC_HD_HUY_03a]: Loi khong dung mong doi: %', SQLERRM;
+            END IF;
+    END;
+
+    -- Truong hop 3b: Huy hoa don 1 thanh cong, sau do huy tiep lan 2
+    SELECT ma_hang INTO v_ma_hang_mau FROM chi_tiet_hoa_don WHERE ma_hoa_don = 1 LIMIT 1;
+    CALL sp_huy_hoa_don(1, v_thong_bao);
+    v_ton_sau_lan_1 := fn_ton_kho(v_ma_hang_mau);
+
+    BEGIN
+        CALL sp_huy_hoa_don(1, v_thong_bao);
+    EXCEPTION
+        WHEN raise_exception THEN
+            IF SQLERRM LIKE '%da duoc huy truoc do%' THEN
+                v_bi_chan_lan_2 := TRUE;
+            ELSE
+                RAISE EXCEPTION 'FAIL [TC_HD_HUY_03b]: Loi khong dung mong doi: %', SQLERRM;
+            END IF;
+    END;
+
+    v_ton_sau_lan_2 := fn_ton_kho(v_ma_hang_mau);
+
+    IF v_bi_chan_201 AND v_bi_chan_lan_2 AND v_ton_sau_lan_2 = v_ton_sau_lan_1 THEN
+        RAISE NOTICE 'PASS [TC_HD_HUY_03]: Da chan huy trung ca HD 201 va HD 1 lan 2; ton kho ma_hang % giu nguyen = %.',
+            v_ma_hang_mau, v_ton_sau_lan_2;
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_HD_HUY_03]: chan_201=%, chan_lan2=%, ton1=%, ton2=%.',
+            v_bi_chan_201, v_bi_chan_lan_2, v_ton_sau_lan_1, v_ton_sau_lan_2;
+    END IF;
+END $$;
+ROLLBACK;
+
+-- TC_HD_HUY_04 (Vi pham): Ma hoa don NULL -> bao loi
+DO $$
+DECLARE
+    v_thong_bao TEXT;
+    v_bi_chan   BOOLEAN := FALSE;
+BEGIN
+    BEGIN
+        CALL sp_huy_hoa_don(NULL, v_thong_bao);
+    EXCEPTION
+        WHEN raise_exception THEN
+            IF SQLERRM LIKE '%NULL%' THEN
+                v_bi_chan := TRUE;
+                RAISE NOTICE 'PASS [TC_HD_HUY_04]: Da chan ma hoa don NULL (%).', SQLERRM;
+            ELSE
+                RAISE EXCEPTION 'FAIL [TC_HD_HUY_04]: Loi khong dung mong doi: %', SQLERRM;
+            END IF;
+    END;
+
+    IF NOT v_bi_chan THEN
+        RAISE EXCEPTION 'FAIL [TC_HD_HUY_04]: Khong bao loi khi ma hoa don NULL!';
+    END IF;
+END $$;
+
+\echo '[8] Kiem thu trigger trg_kiem_soat_chi_tiet:'
+
+-- TC_CT_01 (Vi pham): Sua (UPDATE) chi tiet cua hoa don da huy (ma 201) -> bi chan
+DO $$
+DECLARE
+    v_ma_hang_201 INT;
+    v_sl_truoc    INT;
+    v_sl_sau      INT;
+    v_bi_chan     BOOLEAN := FALSE;
+BEGIN
+    SELECT ma_hang, so_luong
+      INTO v_ma_hang_201, v_sl_truoc
+      FROM chi_tiet_hoa_don
+     WHERE ma_hoa_don = 201
+     ORDER BY ma_hang
+     LIMIT 1;
+
+    BEGIN
+        UPDATE chi_tiet_hoa_don
+           SET so_luong = so_luong + 5
+         WHERE ma_hoa_don = 201
+           AND ma_hang = v_ma_hang_201;
+    EXCEPTION
+        WHEN raise_exception THEN
+            IF SQLERRM LIKE '%da bi huy%' THEN
+                v_bi_chan := TRUE;
+                RAISE NOTICE 'Trigger chan UPDATE dung mong doi: %', SQLERRM;
+            ELSE
+                RAISE EXCEPTION 'FAIL [TC_CT_01]: Loi khong dung mong doi: %', SQLERRM;
+            END IF;
+    END;
+
+    SELECT so_luong INTO v_sl_sau
+      FROM chi_tiet_hoa_don
+     WHERE ma_hoa_don = 201
+       AND ma_hang = v_ma_hang_201;
+
+    IF v_bi_chan AND v_sl_sau = v_sl_truoc THEN
+        RAISE NOTICE 'PASS [TC_CT_01]: Da chan UPDATE chi tiet hoa don 201 da huy (so_luong giu nguyen = %).', v_sl_sau;
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_CT_01]: Khong chan duoc UPDATE hoac so_luong bi doi!';
+    END IF;
+END $$;
+
+-- TC_CT_02 (Vi pham): Xoa (DELETE) chi tiet cua hoa don da huy (ma 201) -> bi chan
+DO $$
+DECLARE
+    v_so_dong_truoc INT;
+    v_so_dong_sau   INT;
+    v_bi_chan       BOOLEAN := FALSE;
+BEGIN
+    SELECT COUNT(*) INTO v_so_dong_truoc FROM chi_tiet_hoa_don WHERE ma_hoa_don = 201;
+
+    BEGIN
+        DELETE FROM chi_tiet_hoa_don WHERE ma_hoa_don = 201;
+    EXCEPTION
+        WHEN raise_exception THEN
+            IF SQLERRM LIKE '%da bi huy%' THEN
+                v_bi_chan := TRUE;
+                RAISE NOTICE 'Trigger chan DELETE dung mong doi: %', SQLERRM;
+            ELSE
+                RAISE EXCEPTION 'FAIL [TC_CT_02]: Loi khong dung mong doi: %', SQLERRM;
+            END IF;
+    END;
+
+    SELECT COUNT(*) INTO v_so_dong_sau FROM chi_tiet_hoa_don WHERE ma_hoa_don = 201;
+
+    IF v_bi_chan AND v_so_dong_sau = v_so_dong_truoc THEN
+        RAISE NOTICE 'PASS [TC_CT_02]: Da chan DELETE chi tiet hoa don 201 da huy (% dong giu nguyen).', v_so_dong_sau;
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_CT_02]: Khong chan duoc DELETE hoac mat du lieu!';
+    END IF;
+END $$;
+
+-- TC_CT_03 (Hop le): Sua va xoa chi tiet cua hoa don con hieu luc 'da_lap' (ma 2) -> duoc phep
+BEGIN;
+DO $$
+DECLARE
+    v_ma_hang_sua INT;
+    v_ma_hang_xoa INT;
+    v_sl_cu       INT;
+    v_sl_moi      INT;
+    v_dem_sau     INT;
+BEGIN
+    SELECT ma_hang, so_luong
+      INTO v_ma_hang_sua, v_sl_cu
+      FROM chi_tiet_hoa_don
+     WHERE ma_hoa_don = 2
+     ORDER BY ma_hang
+     LIMIT 1;
+
+    SELECT ma_hang
+      INTO v_ma_hang_xoa
+      FROM chi_tiet_hoa_don
+     WHERE ma_hoa_don = 2
+       AND ma_hang <> v_ma_hang_sua
+     ORDER BY ma_hang
+     LIMIT 1;
+
+    UPDATE chi_tiet_hoa_don
+       SET so_luong = v_sl_cu + 1
+     WHERE ma_hoa_don = 2
+       AND ma_hang = v_ma_hang_sua;
+
+    SELECT so_luong INTO v_sl_moi
+      FROM chi_tiet_hoa_don
+     WHERE ma_hoa_don = 2
+       AND ma_hang = v_ma_hang_sua;
+
+    DELETE FROM chi_tiet_hoa_don
+     WHERE ma_hoa_don = 2
+       AND ma_hang = v_ma_hang_xoa;
+
+    SELECT COUNT(*) INTO v_dem_sau
+      FROM chi_tiet_hoa_don
+     WHERE ma_hoa_don = 2
+       AND ma_hang = v_ma_hang_xoa;
+
+    IF v_sl_moi = v_sl_cu + 1 AND v_dem_sau = 0 THEN
+        RAISE NOTICE 'PASS [TC_CT_03]: Cho phep UPDATE (sl % -> %) va DELETE chi tiet cua hoa don da_lap.',
+            v_sl_cu, v_sl_moi;
+    ELSE
+        RAISE EXCEPTION 'FAIL [TC_CT_03]: UPDATE hoac DELETE tren hoa don da_lap khong thanh cong!';
+    END IF;
+END $$;
+ROLLBACK;
+
+\echo '============================================================================'
+\echo 'HOAN TAT KIEM THU PHAN CUA SANG'
+\echo '============================================================================'
