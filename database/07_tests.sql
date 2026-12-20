@@ -266,3 +266,165 @@ END $$;
 \echo '============================================================================'
 \echo 'HOAN TAT KIEM THU PHAN CUA TRAM'
 \echo '============================================================================'
+
+-- ============================================================================
+-- PHAN KIEM THU CUA PHUC: sp_lap_hoa_don va 3 kich ban A / B / C
+-- Tac gia: Đồng Ngọc Phúc
+-- Du lieu mau tu 02_data.sql: ma_hang 1, 2, 3 deu co ton_kho = 100
+-- ============================================================================
+
+-- ============================================================================
+-- KICH BAN A: DU HANG (Ban 5 hang 1, 10 hang 2, 20 hang 3)
+-- Ky vong: Lap hoa don thanh cong, ton lan luot con 95, 90, 80
+-- ============================================================================
+SELECT '--- TRUOC KICH BAN A ---' AS buoc;
+SELECT ma_hang, ten_hang, ton_kho
+FROM hang_hoa
+WHERE ma_hang IN (1, 2, 3)
+ORDER BY ma_hang;
+
+SELECT COUNT(*) AS so_hoa_don_truoc_A FROM hoa_don;
+
+DO $$
+DECLARE
+    v_ma_hd INT;
+BEGIN
+    CALL sp_lap_hoa_don(
+        1,
+        '[
+            {"ma_hang": 1, "so_luong": 5},
+            {"ma_hang": 2, "so_luong": 10},
+            {"ma_hang": 3, "so_luong": 20}
+        ]'::JSONB,
+        v_ma_hd
+    );
+    RAISE NOTICE 'Kich ban A THANH CONG - Ma hoa don vua tao: %', v_ma_hd;
+END;
+$$;
+
+SELECT '--- SAU KICH BAN A ---' AS buoc;
+SELECT ma_hang, ten_hang, ton_kho
+FROM hang_hoa
+WHERE ma_hang IN (1, 2, 3)
+ORDER BY ma_hang;
+
+SELECT ma_hoa_don, ma_khach, tong_tien, trang_thai
+FROM hoa_don
+ORDER BY ma_hoa_don DESC
+LIMIT 1;
+
+
+-- ============================================================================
+-- KICH BAN B: THIEU 1 MAT HANG O CUOI (Ban 5 hang 1, 10 hang 2, 500 hang 3)
+-- Ky vong: Bao loi, ROLLBACK toan bo, ton giu nguyen 95, 90, 80, khong them hoa don
+-- ============================================================================
+SELECT '--- TRUOC KICH BAN B ---' AS buoc;
+SELECT ma_hang, ten_hang, ton_kho
+FROM hang_hoa
+WHERE ma_hang IN (1, 2, 3)
+ORDER BY ma_hang;
+
+SELECT COUNT(*) AS so_hoa_don_truoc_B FROM hoa_don;
+
+DO $$
+DECLARE
+    v_ma_hd INT;
+BEGIN
+    CALL sp_lap_hoa_don(
+        1,
+        '[
+            {"ma_hang": 1, "so_luong": 5},
+            {"ma_hang": 2, "so_luong": 10},
+            {"ma_hang": 3, "so_luong": 500}
+        ]'::JSONB,
+        v_ma_hd
+    );
+EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'Kich ban B DA CHAN & ROLLBACK DUNG - Loi: %', SQLERRM;
+END;
+$$;
+
+SELECT '--- SAU KICH BAN B ---' AS buoc;
+SELECT ma_hang, ten_hang, ton_kho
+FROM hang_hoa
+WHERE ma_hang IN (1, 2, 3)
+ORDER BY ma_hang;
+
+SELECT COUNT(*) AS so_hoa_don_sau_B FROM hoa_don;
+
+
+-- ============================================================================
+-- KICH BAN C: HUY HOA DON (Huy hoa don vua tao o Kich ban A)
+-- Ky vong: Hoa don chuyen 'da_huy', ton kho hoan lai 100, 100, 100
+-- (Luu y: Chay duoc sau khi co thu tuc sp_huy_hoa_don cua Sang)
+-- ============================================================================
+DO $$
+DECLARE
+    v_ma_hd_can_huy INT;
+    v_thong_bao TEXT;
+BEGIN
+    SELECT ma_hoa_don INTO v_ma_hd_can_huy
+    FROM hoa_don
+    ORDER BY ma_hoa_don DESC
+    LIMIT 1;
+
+    CALL sp_huy_hoa_don(v_ma_hd_can_huy, v_thong_bao);
+    RAISE NOTICE 'Kich ban C THANH CONG - %', v_thong_bao;
+END;
+$$;
+
+SELECT '--- SAU KICH BAN C ---' AS buoc;
+SELECT ma_hang, ten_hang, ton_kho
+FROM hang_hoa
+WHERE ma_hang IN (1, 2, 3)
+ORDER BY ma_hang;
+
+SELECT ma_hoa_don, ma_khach, tong_tien, trang_thai
+FROM hoa_don
+ORDER BY ma_hoa_don DESC
+LIMIT 1;
+
+
+-- ============================================================================
+-- KIEM THU BO SUNG (CAC CA LOI)
+-- ============================================================================
+
+-- 1. Khach hang khong ton tai
+DO $$
+DECLARE v_ma_hd INT;
+BEGIN
+    CALL sp_lap_hoa_don(99999, '[{"ma_hang": 1, "so_luong": 1}]'::JSONB, v_ma_hd);
+EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'Test 1 (KH khong ton tai) DAT - Loi: %', SQLERRM;
+END;
+$$;
+
+-- 2. Danh sach mat hang rong
+DO $$
+DECLARE v_ma_hd INT;
+BEGIN
+    CALL sp_lap_hoa_don(1, '[]'::JSONB, v_ma_hd);
+EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'Test 2 (DS rong) DAT - Loi: %', SQLERRM;
+END;
+$$;
+
+-- 3. So luong <= 0
+DO $$
+DECLARE v_ma_hd INT;
+BEGIN
+    CALL sp_lap_hoa_don(1, '[{"ma_hang": 1, "so_luong": 0}]'::JSONB, v_ma_hd);
+EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'Test 3 (So luong <= 0) DAT - Loi: %', SQLERRM;
+END;
+$$;
+
+-- 4. Ma hang khong ton tai
+DO $$
+DECLARE v_ma_hd INT;
+BEGIN
+    CALL sp_lap_hoa_don(1, '[{"ma_hang": 99999, "so_luong": 1}]'::JSONB, v_ma_hd);
+EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'Test 4 (Ma hang khong ton tai) DAT - Loi: %', SQLERRM;
+END;
+$$;
