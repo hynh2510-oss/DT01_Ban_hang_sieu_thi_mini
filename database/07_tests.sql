@@ -266,3 +266,525 @@ END $$;
 \echo '============================================================================'
 \echo 'HOAN TAT KIEM THU PHAN CUA TRAM'
 \echo '============================================================================'
+
+\echo ============================================================================
+\echo BAT DAU KIEM THU PHAN CUA LUY
+\echo ============================================================================
+
+\echo [1] Kiem thu thu tuc sp_nhap_kho
+
+-- NK01: Nhap kho hop le
+BEGIN;
+
+DO $$
+DECLARE
+    v_ton_cu INT;
+    v_ton_moi INT;
+    v_ton_thuc_te INT;
+    v_phieu_cu BIGINT;
+    v_phieu_moi BIGINT;
+BEGIN
+    -- Arrange
+    SELECT ton_kho INTO STRICT v_ton_cu
+    FROM hang_hoa
+    WHERE ma_hang = 1;
+
+    SELECT COUNT(*) INTO v_phieu_cu
+    FROM phieu_nhap_kho;
+
+    -- Act
+    CALL sp_nhap_kho(1, 20, v_ton_moi);
+
+    -- Assert
+    SELECT ton_kho INTO v_ton_thuc_te
+    FROM hang_hoa
+    WHERE ma_hang = 1;
+
+    SELECT COUNT(*) INTO v_phieu_moi
+    FROM phieu_nhap_kho;
+
+    IF v_ton_moi IS DISTINCT FROM v_ton_cu + 20
+       OR v_ton_thuc_te IS DISTINCT FROM v_ton_cu + 20
+       OR v_phieu_moi <> v_phieu_cu + 1 THEN
+        RAISE EXCEPTION 'FAIL [NK01]';
+    END IF;
+
+    RAISE NOTICE
+        'PASS [NK01]: Ton kho tang tu % len %, tao them 1 phieu nhap.',
+        v_ton_cu, v_ton_moi;
+END;
+$$;
+
+ROLLBACK;
+
+
+-- NK02 - NK06: Cac truong hop vi pham
+DO $$
+DECLARE
+    r RECORD;
+    v_ton_moi INT;
+    v_ton_cu INT;
+    v_phieu_cu BIGINT;
+    v_bi_chan BOOLEAN;
+BEGIN
+    SELECT ton_kho INTO STRICT v_ton_cu
+    FROM hang_hoa
+    WHERE ma_hang = 1;
+
+    SELECT COUNT(*) INTO v_phieu_cu
+    FROM phieu_nhap_kho;
+
+    FOR r IN
+        SELECT *
+        FROM (
+            VALUES
+            ('NK02', 1, 0, NULL::NUMERIC,
+             'So luong nhap phai lon hon 0.'),
+
+            ('NK03', 1, -10, NULL::NUMERIC,
+             'So luong nhap phai lon hon 0.'),
+
+            ('NK04', 999999, 20, NULL::NUMERIC,
+             'Ma hang 999999 khong ton tai.'),
+
+            ('NK05', 1, NULL::INT, NULL::NUMERIC,
+             'So luong nhap phai lon hon 0.'),
+
+            ('NK06', 1, 20, -5000::NUMERIC,
+             'Don gia nhap phai lon hon 0.')
+        ) AS t(
+            ma_test,
+            ma_hang,
+            so_luong,
+            don_gia,
+            loi_mong_doi
+        )
+    LOOP
+        v_bi_chan := FALSE;
+        v_ton_moi := NULL;
+
+        BEGIN
+            CALL sp_nhap_kho(
+                r.ma_hang,
+                r.so_luong,
+                v_ton_moi,
+                r.don_gia
+            );
+
+        EXCEPTION
+            WHEN raise_exception THEN
+                IF SQLERRM <> r.loi_mong_doi THEN
+                    RAISE;
+                END IF;
+
+                v_bi_chan := TRUE;
+        END;
+
+        IF NOT v_bi_chan THEN
+            RAISE EXCEPTION
+                'FAIL [%]: Khong chan du lieu vi pham.',
+                r.ma_test;
+        END IF;
+
+        IF (SELECT ton_kho FROM hang_hoa
+            WHERE ma_hang = 1)
+            IS DISTINCT FROM v_ton_cu
+           OR (SELECT COUNT(*) FROM phieu_nhap_kho)
+            <> v_phieu_cu THEN
+            RAISE EXCEPTION
+                'FAIL [%]: Du lieu bi thay doi.',
+                r.ma_test;
+        END IF;
+
+        RAISE NOTICE
+            'PASS [%]: %',
+            r.ma_test,
+            r.loi_mong_doi;
+    END LOOP;
+END;
+$$;
+
+
+-- NK07: Nhap kho voi day du tham so
+BEGIN;
+
+DO $$
+DECLARE
+    v_ton_cu INT;
+    v_ton_moi INT;
+    v_phieu_cu BIGINT;
+    v_ma_phieu_cu INT;
+BEGIN
+    -- Arrange
+    SELECT ton_kho INTO STRICT v_ton_cu
+    FROM hang_hoa
+    WHERE ma_hang = 1;
+
+    SELECT COUNT(*), COALESCE(MAX(ma_phieu_nhap), 0)
+    INTO v_phieu_cu, v_ma_phieu_cu
+    FROM phieu_nhap_kho;
+
+    -- Act
+    CALL sp_nhap_kho(
+        1,
+        15,
+        v_ton_moi,
+        8000,
+        'Kiem thu nhap kho Luy'
+    );
+
+    -- Assert
+    IF v_ton_moi IS DISTINCT FROM v_ton_cu + 15
+       OR (SELECT ton_kho FROM hang_hoa
+           WHERE ma_hang = 1)
+          IS DISTINCT FROM v_ton_cu + 15
+       OR (SELECT COUNT(*) FROM phieu_nhap_kho)
+          <> v_phieu_cu + 1
+       OR NOT EXISTS (
+           SELECT 1
+           FROM phieu_nhap_kho
+           WHERE ma_phieu_nhap > v_ma_phieu_cu
+             AND ma_hang = 1
+             AND so_luong = 15
+             AND don_gia_nhap = 8000
+             AND ghi_chu = 'Kiem thu nhap kho Luy'
+       ) THEN
+        RAISE EXCEPTION 'FAIL [NK07]';
+    END IF;
+
+    RAISE NOTICE
+        'PASS [NK07]: Ton moi = %, thong tin phieu nhap chinh xac.',
+        v_ton_moi;
+END;
+$$;
+
+ROLLBACK;
+
+
+-- NK08: Kiem tra tinh nguyen tu khi tran so nguyen
+DO $$
+DECLARE
+    v_ton_cu INT;
+    v_ton_moi INT;
+    v_phieu_cu BIGINT;
+    v_bi_chan BOOLEAN := FALSE;
+BEGIN
+    -- Arrange
+    SELECT ton_kho INTO STRICT v_ton_cu
+    FROM hang_hoa
+    WHERE ma_hang = 1;
+
+    SELECT COUNT(*) INTO v_phieu_cu
+    FROM phieu_nhap_kho;
+
+    IF v_ton_cu <= 0 THEN
+        RAISE EXCEPTION
+            'FAIL [NK08]: Du lieu nen khong phu hop.';
+    END IF;
+
+    -- Act
+    BEGIN
+        CALL sp_nhap_kho(
+            1,
+            2147483647,
+            v_ton_moi
+        );
+
+    EXCEPTION
+        WHEN numeric_value_out_of_range THEN
+            v_bi_chan := TRUE;
+    END;
+
+    -- Assert
+    IF NOT v_bi_chan
+       OR (SELECT ton_kho FROM hang_hoa
+           WHERE ma_hang = 1)
+          IS DISTINCT FROM v_ton_cu
+       OR (SELECT COUNT(*) FROM phieu_nhap_kho)
+          <> v_phieu_cu THEN
+        RAISE EXCEPTION 'FAIL [NK08]';
+    END IF;
+
+    RAISE NOTICE
+        'PASS [NK08]: Loi tran so, phieu nhap va ton kho duoc hoan tac.';
+END;
+$$;
+
+\echo HOAN TAT KIEM THU THU TUC NHAP KHO CUA LUY
+-- ============================================================================
+-- KIEM THU TRIGGER KIEM SOAT HANG HOA
+-- Tac gia: Thới Đình Thị Thanh Lũy
+-- ============================================================================
+
+\echo [2] Kiem thu trigger trg_kiem_soat_hang_hoa
+
+-- HH01: Cap nhat hang hoa hop le
+BEGIN;
+
+DO $$
+DECLARE
+    v_gia_moi NUMERIC;
+BEGIN
+    -- Arrange
+    PERFORM 1
+    FROM hang_hoa
+    WHERE ma_hang = 1;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'FAIL [HH01]: Khong tim thay mat hang.';
+    END IF;
+
+    -- Act
+    UPDATE hang_hoa
+    SET don_gia = 15000
+    WHERE ma_hang = 1;
+
+    -- Assert
+    SELECT don_gia INTO STRICT v_gia_moi
+    FROM hang_hoa
+    WHERE ma_hang = 1;
+
+    IF v_gia_moi IS DISTINCT FROM 15000 THEN
+        RAISE EXCEPTION 'FAIL [HH01]';
+    END IF;
+
+    RAISE NOTICE
+        'PASS [HH01]: Cap nhat don gia hop le = %.',
+        v_gia_moi;
+END;
+$$;
+
+ROLLBACK;
+-- HH02 - HH05: Cap nhat du lieu vi pham
+DO $$
+DECLARE
+    r RECORD;
+    v_hang_cu hang_hoa%ROWTYPE;
+    v_hang_moi hang_hoa%ROWTYPE;
+    v_bi_chan BOOLEAN;
+BEGIN
+    -- Arrange
+    SELECT * INTO STRICT v_hang_cu
+    FROM hang_hoa
+    WHERE ma_hang = 1;
+
+    FOR r IN
+        SELECT *
+        FROM (
+            VALUES
+            (
+                'HH02',
+                'UPDATE hang_hoa SET don_gia = 0 WHERE ma_hang = 1',
+                'Don gia hang hoa phai lon hon 0.'
+            ),
+            (
+                'HH03',
+                'UPDATE hang_hoa SET ton_kho = -10 WHERE ma_hang = 1',
+                'So luong ton kho khong duoc am hoac NULL.'
+            ),
+            (
+                'HH04',
+                'UPDATE hang_hoa SET ten_hang = ''   '' WHERE ma_hang = 1',
+                'Ten hang hoa khong duoc de rong.'
+            ),
+            (
+                'HH05',
+                'UPDATE hang_hoa SET ma_hang = 999999 WHERE ma_hang = 1',
+                'Khong duoc thay doi ma hang hoa.'
+            )
+        ) AS t(ma_test, cau_lenh, loi_mong_doi)
+    LOOP
+        v_bi_chan := FALSE;
+
+        -- Act
+        BEGIN
+            EXECUTE r.cau_lenh;
+
+        EXCEPTION
+            WHEN check_violation THEN
+                IF SQLERRM <> r.loi_mong_doi THEN
+                    RAISE;
+                END IF;
+
+                v_bi_chan := TRUE;
+        END;
+
+        -- Assert
+        IF NOT v_bi_chan THEN
+            RAISE EXCEPTION
+                'FAIL [%]: Khong chan du lieu vi pham.',
+                r.ma_test;
+        END IF;
+
+        SELECT * INTO STRICT v_hang_moi
+        FROM hang_hoa
+        WHERE ma_hang = 1;
+
+        IF v_hang_moi IS DISTINCT FROM v_hang_cu THEN
+            RAISE EXCEPTION
+                'FAIL [%]: Du lieu bi thay doi.',
+                r.ma_test;
+        END IF;
+
+        RAISE NOTICE
+            'PASS [%]: %',
+            r.ma_test,
+            r.loi_mong_doi;
+    END LOOP;
+END;
+$$;
+-- HH06: Them hang hoa hop le
+BEGIN;
+
+DO $$
+DECLARE
+    v_ma_hang INT;
+    v_so_hang_cu BIGINT;
+BEGIN
+    -- Arrange
+    SELECT COUNT(*) INTO v_so_hang_cu
+    FROM hang_hoa;
+
+    -- Act
+    INSERT INTO hang_hoa (
+        ten_hang,
+        ma_danh_muc,
+        don_gia,
+        ton_kho
+    )
+    VALUES (
+        'San pham kiem thu Luy',
+        1,
+        10000,
+        0
+    )
+    RETURNING ma_hang INTO v_ma_hang;
+
+    -- Assert
+    IF NOT EXISTS (
+        SELECT 1
+        FROM hang_hoa
+        WHERE ma_hang = v_ma_hang
+          AND ten_hang = 'San pham kiem thu Luy'
+          AND don_gia = 10000
+          AND ton_kho = 0
+    )
+    OR (SELECT COUNT(*) FROM hang_hoa)
+       <> v_so_hang_cu + 1 THEN
+        RAISE EXCEPTION 'FAIL [HH06]';
+    END IF;
+
+    RAISE NOTICE
+        'PASS [HH06]: Them hang hoa hop le, ma hang = %.',
+        v_ma_hang;
+END;
+$$;
+
+ROLLBACK;
+-- HH07: Them hang hoa co ten rong
+DO $$
+DECLARE
+    v_so_hang_cu BIGINT;
+    v_bi_chan BOOLEAN := FALSE;
+BEGIN
+    -- Arrange
+    SELECT COUNT(*) INTO v_so_hang_cu
+    FROM hang_hoa;
+
+    -- Act
+    BEGIN
+        INSERT INTO hang_hoa (
+            ten_hang,
+            ma_danh_muc,
+            don_gia,
+            ton_kho
+        )
+        VALUES (
+            '   ',
+            1,
+            10000,
+            0
+        );
+
+    EXCEPTION
+        WHEN check_violation THEN
+            IF SQLERRM <>
+                'Ten hang hoa khong duoc de rong.' THEN
+                RAISE;
+            END IF;
+
+            v_bi_chan := TRUE;
+    END;
+
+    -- Assert
+    IF NOT v_bi_chan
+       OR (SELECT COUNT(*) FROM hang_hoa)
+          <> v_so_hang_cu THEN
+        RAISE EXCEPTION 'FAIL [HH07]';
+    END IF;
+
+    RAISE NOTICE
+        'PASS [HH07]: Chan them hang hoa co ten rong.';
+END;
+$$;
+-- HH08: Them hang hoa co don gia am
+DO $$
+DECLARE
+    v_so_hang_cu BIGINT;
+    v_bi_chan BOOLEAN := FALSE;
+BEGIN
+    -- Arrange
+    SELECT COUNT(*) INTO v_so_hang_cu
+    FROM hang_hoa;
+
+    -- Act
+    BEGIN
+        INSERT INTO hang_hoa (
+            ten_hang,
+            ma_danh_muc,
+            don_gia,
+            ton_kho
+        )
+        VALUES (
+            'San pham loi don gia Luy',
+            1,
+            -5000,
+            0
+        );
+
+    EXCEPTION
+        WHEN check_violation THEN
+            IF SQLERRM <>
+                'Don gia hang hoa phai lon hon 0.' THEN
+                RAISE;
+            END IF;
+
+            v_bi_chan := TRUE;
+    END;
+
+    -- Assert
+    IF NOT v_bi_chan
+       OR (SELECT COUNT(*) FROM hang_hoa)
+          <> v_so_hang_cu THEN
+        RAISE EXCEPTION 'FAIL [HH08]';
+    END IF;
+
+    RAISE NOTICE
+        'PASS [HH08]: Chan them hang hoa co don gia am.';
+END;
+$$;
+\echo [3] Kiem tra du lieu sau khi kiem thu
+
+SELECT ma_hang, ten_hang, don_gia, ton_kho
+FROM hang_hoa
+WHERE ma_hang = 1;
+
+SELECT COUNT(*) AS so_hang_hoa
+FROM hang_hoa;
+
+SELECT COUNT(*) AS so_phieu_nhap
+FROM phieu_nhap_kho;
+
+\echo ============================================================================
+\echo HOAN TAT KIEM THU PHAN CUA LUY
+\echo ============================================================================
