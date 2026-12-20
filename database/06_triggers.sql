@@ -72,3 +72,61 @@ CREATE TRIGGER trg_tru_kho
     AFTER INSERT ON chi_tiet_hoa_don
     FOR EACH ROW
     EXECUTE FUNCTION trg_fn_tru_kho();
+
+-- ============================================================================
+-- Phan cua Luy: Trigger kiem soat hang hoa
+-- ============================================================================
+
+-- Tac gia: Thới Đình Thị Thanh Lũy
+CREATE OR REPLACE FUNCTION fn_kiem_soat_hang_hoa()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    -- 1. Kiem tra ten hang
+    IF NEW.ten_hang IS NULL
+       OR btrim(NEW.ten_hang) = '' THEN
+        RAISE EXCEPTION
+            'Ten hang hoa khong duoc de rong.'
+            USING ERRCODE = '23514';
+    END IF;
+
+    -- 2. Kiem tra don gia
+    IF NEW.don_gia IS NULL
+       OR NEW.don_gia <= 0 THEN
+        RAISE EXCEPTION
+            'Don gia hang hoa phai lon hon 0.'
+            USING ERRCODE = '23514';
+    END IF;
+
+    -- 3. Kiem tra ton kho
+    IF NEW.ton_kho IS NULL
+       OR NEW.ton_kho < 0 THEN
+        RAISE EXCEPTION
+            'So luong ton kho khong duoc am hoac NULL.'
+            USING ERRCODE = '23514';
+    END IF;
+
+    -- 4. Khong cho phep thay doi ma hang
+    IF TG_OP = 'UPDATE' THEN
+        IF NEW.ma_hang IS DISTINCT FROM OLD.ma_hang THEN
+            RAISE EXCEPTION
+                'Khong duoc thay doi ma hang hoa.'
+                USING ERRCODE = '23514';
+        END IF;
+    END IF;
+
+    -- 5. Cho phep thao tac hop le
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_kiem_soat_hang_hoa
+ON hang_hoa;
+
+-- Tac gia: Thới Đình Thị Thanh Lũy
+CREATE TRIGGER trg_kiem_soat_hang_hoa
+BEFORE INSERT OR UPDATE
+ON hang_hoa
+FOR EACH ROW
+EXECUTE FUNCTION fn_kiem_soat_hang_hoa();
