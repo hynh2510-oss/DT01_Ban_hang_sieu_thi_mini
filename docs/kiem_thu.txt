@@ -1,0 +1,535 @@
+SET
+psql:database/01_schema.sql:12: NOTICE:  table "chi_tiet_hoa_don" does not exist, skipping
+DROP TABLE
+psql:database/01_schema.sql:13: NOTICE:  table "hoa_don" does not exist, skipping
+DROP TABLE
+psql:database/01_schema.sql:14: NOTICE:  table "phieu_nhap_kho" does not exist, skipping
+DROP TABLE
+psql:database/01_schema.sql:15: NOTICE:  table "hang_hoa" does not exist, skipping
+DROP TABLE
+psql:database/01_schema.sql:16: NOTICE:  table "khach_hang" does not exist, skipping
+DROP TABLE
+psql:database/01_schema.sql:17: NOTICE:  table "danh_muc" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+SET
+psql:database/02_data.sql:19: NOTICE:  trigger "trg_tru_kho" for relation "chi_tiet_hoa_don" does not exist, skipping
+DROP TRIGGER
+TRUNCATE TABLE
+INSERT 0 20
+INSERT 0 40
+INSERT 0 60
+INSERT 0 220
+INSERT 0 660
+UPDATE 220
+INSERT 0 80
+UPDATE 40
+ setval
+--------
+     20
+(1 row)
+
+ setval
+--------
+     40
+(1 row)
+
+ setval
+--------
+     60
+(1 row)
+
+ setval
+--------
+    220
+(1 row)
+
+ setval
+--------
+     80
+(1 row)
+
+CREATE VIEW
+ ma_hang |                ten_hang                | ton_kho
+---------+----------------------------------------+---------
+      34 | Ức gà phi lê khay 500g                 |       5
+      35 | Cá mòi sốt cà 3 Cô Gái hộp 155g        |       8
+      36 | Nấm hương khô túi 100g                 |      10
+      37 | Bút bi Thiên Long TL-027 hộp 20 cây    |      12
+      11 | Bánh quy Cosy hộp 336g                 |      46
+      22 | Dầu gội Clear Men chai 630g            |      47
+      33 | Trứng gà ta Ba Huân hộp 10 quả         |      48
+       6 | Phở bò Vifon gói 65g                   |      51
+      17 | Nước khoáng LaVie chai 500ml           |      52
+      28 | Giấy vệ sinh Bless You lốc 10 cuộn     |      53
+      39 | Pin kiềm AA Energizer vỉ 4 viên        |      54
+      12 | Kẹo ngậm Halls túi 50g                 |      57
+      23 | Kem đánh răng Colgate Optic White 100g |      58
+       7 | Gạo ST25 túi 5kg                       |      62
+      18 | Nước tinh khiết Aquafina thùng 24 chai |      63
+      29 | Xúc xích Vissan gói 500g               |      64
+      40 | Túi đựng rác tự hủy cuộn 3 cái         |      65
+      13 | Snack khoai tây Lay's vị tự nhiên 95g  |      68
+      24 | Bàn chải P/S Lông Tơ Mềm Mại           |      69
+(19 rows)
+
+ ma_hang |            ten_hang             | tong_sl
+---------+---------------------------------+---------
+      20 | Bia Heineken Silver lon 330ml   |      21
+       6 | Phở bò Vifon gói 65g            |      20
+       5 | Mì Hảo Hảo tôm chua cay gói 75g |      18
+      14 | Đậu phộng Tân Tân hũ 150g       |      18
+      27 | Khăn giấy hộp Pulppy 180 tờ     |      18
+(5 rows)
+
+ ma_khach |      ho_ten      |  tong_chi
+----------+------------------+------------
+       29 | Đặng Minh Nam    | 3047000.00
+        2 | Trần Văn Châu    | 3035000.00
+       12 | Trần Thị An      | 2884000.00
+       10 | Bùi Văn Mai      | 2780500.00
+       39 | Đặng Ngọc Long   | 2575000.00
+       28 | Vũ Minh Giang    | 2498500.00
+       19 | Đặng Thị Bình    | 2490000.00
+        9 | Đặng Văn Dũng    | 2460500.00
+       22 | Trần Minh Mai    | 2454000.00
+       27 | Phan Minh Long   | 2453500.00
+       32 | Trần Ngọc Lan    | 2367000.00
+       30 | Bùi Minh Hùng    | 2336000.00
+        5 | Hoàng Văn Nam    | 2196000.00
+       20 | Bùi Thị Lan      | 2107000.00
+        1 | Nguyễn Văn Khánh | 2106000.00
+        4 | Phạm Văn Giang   | 2031000.00
+       17 | Phan Thị Nam     | 2029000.00
+       11 | Nguyễn Thị Hà    | 1980000.00
+       49 | Đặng Hoàng Khánh | 1906000.00
+        3 | Lê Văn Long      | 1880000.00
+       47 | Phan Hoàng Hà    | 1834000.00
+        8 | Vũ Văn Lan       | 1812000.00
+        7 | Phan Văn Bình    | 1805500.00
+       21 | Nguyễn Minh Dũng | 1781000.00
+       44 | Phạm Hoàng Lan   | 1779000.00
+(25 rows)
+
+SET
+ ma_hoa_don |         ngay_lap          |      ho_ten      |                ten_hang                |     ten_danh_muc      | so_luong | don_gia_ban | thanh_tien
+------------+---------------------------+------------------+----------------------------------------+-----------------------+----------+-------------+------------
+        200 | 2026-12-16 06:24:18.10239 | Hoàng Ngọc Hà    | Dầu ăn Neptune Light chai 1L           | Dầu ăn và gia vị      |        1 |    54000.00 |   54000.00
+        200 | 2026-12-16 06:24:18.10239 | Hoàng Ngọc Hà    | Trà túi lọc Lipton hộp 25 gói          | Cà phê và trà         |        3 |    44000.00 |  132000.00
+        200 | 2026-12-16 06:24:18.10239 | Hoàng Ngọc Hà    | Kem đánh răng Colgate Optic White 100g | Chăm sóc răng miệng   |        5 |    48000.00 |  240000.00
+        199 | 2026-12-15 21:25:18.10239 | Phạm Ngọc Mai    | Phở bò Vifon gói 65g                   | Mì, phở, cháo ăn liền |        5 |     8500.00 |   42500.00
+        199 | 2026-12-15 21:25:18.10239 | Phạm Ngọc Mai    | Snack khoai tây Lay's vị tự nhiên 95g  | Snack và đồ ăn vặt    |        2 |    22000.00 |   44000.00
+        199 | 2026-12-15 21:25:18.10239 | Phạm Ngọc Mai    | Bia Heineken Silver lon 330ml          | Bia và đồ uống có cồn |        4 |    21000.00 |   84000.00
+        198 | 2026-12-15 12:26:18.10239 | Lê Ngọc Dũng     | Sữa tươi Vinamilk 100% hộp 1L          | Sữa và chế phẩm sữa   |        4 |    36000.00 |  144000.00
+        198 | 2026-12-15 12:26:18.10239 | Lê Ngọc Dũng     | Nước mắm Nam Ngư chai 750ml            | Dầu ăn và gia vị      |        1 |    42000.00 |   42000.00
+        198 | 2026-12-15 12:26:18.10239 | Lê Ngọc Dũng     | Nước khoáng LaVie chai 500ml           | Nước đóng chai        |        3 |     5000.00 |   15000.00
+        197 | 2026-12-15 03:27:18.10239 | Trần Ngọc Lan    | Gạo ST25 túi 5kg                       | Gạo và ngũ cốc        |        5 |   175000.00 |  875000.00
+        197 | 2026-12-15 03:27:18.10239 | Trần Ngọc Lan    | Đậu phộng Tân Tân hũ 150g              | Snack và đồ ăn vặt    |        2 |    32000.00 |   64000.00
+        197 | 2026-12-15 03:27:18.10239 | Trần Ngọc Lan    | Bút bi Thiên Long TL-027 hộp 20 cây    | Văn phòng phẩm        |        3 |    78000.00 |  234000.00
+        196 | 2026-12-14 18:28:18.10239 | Nguyễn Ngọc Bình | Sữa chua uống Yakult lốc 5 chai        | Sữa và chế phẩm sữa   |        4 |    26000.00 |  104000.00
+        196 | 2026-12-14 18:28:18.10239 | Nguyễn Ngọc Bình | Bánh quy Cosy hộp 336g                 | Bánh kẹo              |        1 |    52000.00 |   52000.00
+        196 | 2026-12-14 18:28:18.10239 | Nguyễn Ngọc Bình | Ức gà phi lê khay 500g                 | Thịt, cá, trứng       |        2 |    49000.00 |   98000.00
+        195 | 2026-12-14 09:29:18.10239 | Bùi Minh Hùng    | Nước ngọt Coca-Cola lon 320ml          | Nước giải khát        |        3 |    10000.00 |   30000.00
+        195 | 2026-12-14 09:29:18.10239 | Bùi Minh Hùng    | Yến mạch Quaker hộp 500g               | Gạo và ngũ cốc        |        5 |    65000.00 |  325000.00
+        195 | 2026-12-14 09:29:18.10239 | Bùi Minh Hùng    | Táo Envy nhập khẩu túi 1kg             | Trái cây và rau củ    |        1 |   115000.00 |  115000.00
+        194 | 2026-12-14 00:30:18.10239 | Đặng Minh Nam    | Mì Hảo Hảo tôm chua cay gói 75g        | Mì, phở, cháo ăn liền |        4 |     4500.00 |   18000.00
+        194 | 2026-12-14 00:30:18.10239 | Đặng Minh Nam    | Giấy vệ sinh Bless You lốc 10 cuộn     | Giấy sinh hoạt        |        5 |    72000.00 |  360000.00
+(20 rows)
+
+ ma_danh_muc |    ten_danh_muc     | so_hoa_don | tong_so_luong |  doanh_thu
+-------------+---------------------+------------+---------------+-------------
+          11 | Hóa mỹ phẩm         |         32 |            95 | 14879000.00
+           4 | Gạo và ngũ cốc      |         33 |           103 | 12525000.00
+          13 | Giặt giũ và tẩy rửa |         32 |            98 |  8330000.00
+          16 | Trái cây và rau củ  |         32 |            92 |  6578000.00
+          15 | Thực phẩm đông lạnh |         32 |           100 |  6000000.00
+           9 | Nước đóng chai      |         33 |            95 |  5213000.00
+(6 rows)
+
+ ma_hang |            ten_hang
+---------+---------------------------------
+      38 | Vở học sinh Campus 200 trang
+      39 | Pin kiềm AA Energizer vỉ 4 viên
+      40 | Túi đựng rác tự hủy cuộn 3 cái
+(3 rows)
+
+psql:database/03_queries_views.sql:131: NOTICE:  materialized view "mv_doanh_thu_ngay" does not exist, skipping
+DROP MATERIALIZED VIEW
+SELECT 76
+CREATE INDEX
+SET
+CREATE PROCEDURE
+CREATE PROCEDURE
+SET
+CREATE PROCEDURE
+CREATE PROCEDURE
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+SET
+CREATE FUNCTION
+psql:database/06_triggers.sql:68: NOTICE:  trigger "trg_tru_kho" for relation "chi_tiet_hoa_don" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:database/06_triggers.sql:125: NOTICE:  trigger "trg_kiem_soat_hang_hoa" for relation "hang_hoa" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:database/06_triggers.sql:181: NOTICE:  trigger "trg_kiem_soat_chi_tiet" for relation "chi_tiet_hoa_don" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+psql:database/06_triggers.sql:201: NOTICE:  trigger "trg_chan_xoa_khach_hang" for relation "khach_hang" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+SET
+============================================================================
+BAT DAU KIEM THU PHAN CUA TRAM (SCHEMA, DATA, fn_ton_kho, trg_tru_kho)
+============================================================================
+[1] Thong ke so dong tung bang sau khi nap du lieu mau:
+     ten_bang     | so_dong
+------------------+---------
+ chi_tiet_hoa_don |     660
+ danh_muc         |      20
+ hang_hoa         |      40
+ hoa_don          |     220
+ khach_hang       |      60
+ phieu_nhap_kho   |      80
+(6 rows)
+
+[2] Kiem tra ton kho cua 3 mat hang mau (ma_hang 1, 2, 3 phai bang 100):
+ ma_hang |           ten_hang            | ton_kho
+---------+-------------------------------+---------
+       1 | Nước ngọt Coca-Cola lon 320ml |     100
+       2 | Trà xanh Không Độ chai 455ml  |     100
+       3 | Sữa tươi Vinamilk 100% hộp 1L |     100
+(3 rows)
+
+[3] Doi soat ton kho voi tong nhap - tong ban (da_lap): so dong lech phai bang 0:
+ so_mat_hang_lech_ton
+----------------------
+                    0
+(1 row)
+
+[4] Kiem thu ham fn_ton_kho:
+psql:database/07_tests.sql:71: NOTICE:  PASS [TC_FN_01]: fn_ton_kho(1) tra ve 100 (khop mong doi = 100).
+DO
+psql:database/07_tests.sql:84: NOTICE:  PASS [TC_FN_02]: fn_ton_kho(34) tra ve 5 (khop mong doi = 5).
+DO
+psql:database/07_tests.sql:97: NOTICE:  PASS [TC_FN_03]: fn_ton_kho(999999) tra ve NULL dung mong doi.
+DO
+psql:database/07_tests.sql:110: NOTICE:  PASS [TC_FN_04]: fn_ton_kho(NULL) tra ve NULL dung mong doi.
+DO
+ ma_hang | ton_kho_tu_ham
+---------+----------------
+       1 |            100
+       2 |            100
+       3 |            100
+      34 |              5
+  999999 |
+(5 rows)
+
+[5] Kiem thu trigger trg_tru_kho:
+BEGIN
+psql:database/07_tests.sql:151: NOTICE:  PASS [TC_TRG_01]: Them chi tiet so luong 3 cho ma_hang 4 -> ton giam tu 89 xuong 86.
+DO
+ROLLBACK
+BEGIN
+psql:database/07_tests.sql:196: NOTICE:  Trigger bao loi dung mong doi: Mat hang "Ức gà phi lê khay 500g" (ma 34) khong du ton kho: ton hien tai 5, yeu cau ban 999.
+psql:database/07_tests.sql:196: NOTICE:  PASS [TC_TRG_02]: Da chan giao dich vuot ton kho. Ton van giu nguyen = 5.
+DO
+ROLLBACK
+psql:database/07_tests.sql:237: NOTICE:  Trigger bao loi dung mong doi: Khong the them chi tiet vao hoa don ma 201 da bi huy.
+psql:database/07_tests.sql:237: NOTICE:  PASS [TC_TRG_03]: Da chan them chi tiet vao hoa don da huy. Ton van = 65.
+DO
+[6] Kiem thu rang buoc CHECK trong 01_schema.sql:
+psql:database/07_tests.sql:253: NOTICE:  PASS [TC_CHK_01]: CHECK chan thanh cong don_gia <= 0 (Don gia hang hoa phai lon hon 0.).
+DO
+psql:database/07_tests.sql:264: NOTICE:  PASS [TC_CHK_02]: CHECK chan thanh cong trang_thai sai (new row for relation "hoa_don" violates check constraint "chk_hoa_don_trang_thai").
+DO
+============================================================================
+HOAN TAT KIEM THU PHAN CUA TRAM
+============================================================================
+psql:database/07_tests.sql:281: NOTICE:  PASS [TC_HH_01]: tim "coca" ra 1 dong.
+DO
+psql:database/07_tests.sql:293: NOTICE:  PASS [TC_HH_02]: tu khoa khong khop tra ve 0 dong.
+DO
+psql:database/07_tests.sql:305: NOTICE:  PASS [TC_TT_01]: fn_thanh_tien(3, 10000) = 30000.
+DO
+psql:database/07_tests.sql:317: NOTICE:  PASS [TC_TT_02]: so luong NULL tra ve NULL.
+DO
+psql:database/07_tests.sql:330: NOTICE:  PASS [TC_Q4_01]: ca 4 hang ton thap deu xuat hien.
+DO
+psql:database/07_tests.sql:343: NOTICE:  PASS [TC_VIEW_01]: view khop hoa_don, tong = 95081500.00.
+DO
+psql:database/07_tests.sql:356: NOTICE:  PASS [TC_Q4_02]: hang ton cao khong xuat hien trong Q4.
+DO
+psql:database/07_tests.sql:378: NOTICE:  PASS [TC_Q5_01]: Q5 tra ve 5 dong.
+DO
+BEGIN
+UPDATE 220
+psql:database/07_tests.sql:402: NOTICE:  PASS [TC_Q5_02]: khong co hoa don trong 30 ngay thi Q5 rong.
+DO
+ROLLBACK
+psql:database/07_tests.sql:420: NOTICE:  PASS [TC_Q6_01]: co 25 khach tren muc trung binh.
+DO
+psql:database/07_tests.sql:438: NOTICE:  PASS [TC_Q6_02]: khach chua mua hang khong xuat hien trong Q6.
+DO
+psql:database/07_tests.sql:451: NOTICE:  PASS [TC_VIEW_02]: view co du 660 dong.
+DO
+SET
+psql:database/07_tests.sql:474: NOTICE:  PASS [TC_Q1_01]: Q1 tra ve 20 dong.
+DO
+psql:database/07_tests.sql:487: NOTICE:  PASS [TC_Q1_02]: Q1 khong lay hoa don da huy.
+DO
+psql:database/07_tests.sql:507: NOTICE:  PASS [TC_Q2_01]: doanh thu theo danh muc khop.
+DO
+psql:database/07_tests.sql:522: NOTICE:  PASS [TC_Q2_02]: doanh thu nho nhat trong Q2 = 5213000.00.
+DO
+psql:database/07_tests.sql:536: NOTICE:  PASS [TC_Q3_01]: mat hang chua ban = 38,39,40.
+DO
+BEGIN
+psql:database/07_tests.sql:553: NOTICE:  PASS [TC_Q3_02]: hang 38 da ban nen bien mat khoi Q3.
+DO
+ROLLBACK
+psql:database/07_tests.sql:565: NOTICE:  PASS [TC_MV_01]: MV = 95081500.00 dong tien, 200 hoa don (khop bang goc).
+DO
+psql:database/07_tests.sql:583: NOTICE:  PASS [TC_MV_02]: truoc=95081500.00, giua=95081500.00 (chua doi), sau REFRESH=96081500.00.
+DO
+REFRESH MATERIALIZED VIEW
+psql:database/07_tests.sql:598: NOTICE:  PASS [TC_FD_01]: fn_doanh_thu(2026-11-24 , 2026-12-23) = 27133000.00 (khop truy van truc tiep).
+DO
+psql:database/07_tests.sql:608: NOTICE:  PASS [TC_FD_02]: Ngay bat dau (2026-12-10) lon hon ngay ket thuc (2026-12-01).
+DO
+psql:database/07_tests.sql:617: NOTICE:  PASS [TC_FD_03]: khoang khong co hoa don tra 0.
+DO
+psql:database/07_tests.sql:627: NOTICE:  PASS [TC_FD_04]: bo qua hoa don da huy, doanh thu = 95081500.00.
+DO
+BEGIN
+psql:database/07_tests.sql:639: NOTICE:  PASS [TC_FD_05]: hoa don 23:59:59 ngay cuoi duoc tinh (123000.00).
+DO
+ROLLBACK
+psql:database/07_tests.sql:650: NOTICE:  PASS [TC_FD_06]: Ngay bat dau va ngay ket thuc khong duoc de trong.
+DO
+============================================================================
+BAT DAU KIEM THU PHAN CUA LUY
+============================================================================
+[1] Kiem thu thu tuc sp_nhap_kho
+BEGIN
+psql:database/07_tests.sql:698: NOTICE:  Nhap kho thanh cong. Ma hang: 1, Ton cu: 100, So luong nhap: 20, Ton moi: 120.
+psql:database/07_tests.sql:698: NOTICE:  PASS [NK01]: Ton kho tang tu 100 len 120, tao them 1 phieu nhap.
+DO
+ROLLBACK
+psql:database/07_tests.sql:787: NOTICE:  Nhap kho that bai: So luong nhap phai lon hon 0.
+psql:database/07_tests.sql:787: NOTICE:  PASS [NK02]: So luong nhap phai lon hon 0.
+psql:database/07_tests.sql:787: NOTICE:  Nhap kho that bai: So luong nhap phai lon hon 0.
+psql:database/07_tests.sql:787: NOTICE:  PASS [NK03]: So luong nhap phai lon hon 0.
+psql:database/07_tests.sql:787: NOTICE:  Nhap kho that bai: Ma hang 999999 khong ton tai.
+psql:database/07_tests.sql:787: NOTICE:  PASS [NK04]: Ma hang 999999 khong ton tai.
+psql:database/07_tests.sql:787: NOTICE:  Nhap kho that bai: So luong nhap phai lon hon 0.
+psql:database/07_tests.sql:787: NOTICE:  PASS [NK05]: So luong nhap phai lon hon 0.
+psql:database/07_tests.sql:787: NOTICE:  Nhap kho that bai: Don gia nhap phai lon hon 0.
+psql:database/07_tests.sql:787: NOTICE:  PASS [NK06]: Don gia nhap phai lon hon 0.
+DO
+BEGIN
+psql:database/07_tests.sql:841: NOTICE:  Nhap kho thanh cong. Ma hang: 1, Ton cu: 100, So luong nhap: 15, Ton moi: 115.
+psql:database/07_tests.sql:841: NOTICE:  PASS [NK07]: Ton moi = 115, thong tin phieu nhap chinh xac.
+DO
+ROLLBACK
+psql:database/07_tests.sql:893: NOTICE:  Nhap kho that bai: integer out of range
+psql:database/07_tests.sql:893: NOTICE:  PASS [NK08]: Loi tran so, phieu nhap va ton kho duoc hoan tac.
+DO
+HOAN TAT KIEM THU THU TUC NHAP KHO CUA LUY
+[2] Kiem thu trigger trg_kiem_soat_hang_hoa
+BEGIN
+psql:database/07_tests.sql:937: NOTICE:  PASS [HH01]: Cap nhat don gia hop le = 15000.00.
+DO
+ROLLBACK
+psql:database/07_tests.sql:1017: NOTICE:  PASS [HH02]: Don gia hang hoa phai lon hon 0.
+psql:database/07_tests.sql:1017: NOTICE:  PASS [HH03]: So luong ton kho khong duoc am hoac NULL.
+psql:database/07_tests.sql:1017: NOTICE:  PASS [HH04]: Ten hang hoa khong duoc de rong.
+psql:database/07_tests.sql:1017: NOTICE:  PASS [HH05]: Khong duoc thay doi ma hang hoa.
+DO
+BEGIN
+psql:database/07_tests.sql:1063: NOTICE:  PASS [HH06]: Them hang hoa hop le, ma hang = 42.
+DO
+ROLLBACK
+psql:database/07_tests.sql:1111: NOTICE:  PASS [HH07]: Chan them hang hoa co ten rong.
+DO
+psql:database/07_tests.sql:1157: NOTICE:  PASS [HH08]: Chan them hang hoa co don gia am.
+DO
+[3] Kiem tra du lieu sau khi kiem thu
+ ma_hang |           ten_hang            | don_gia  | ton_kho
+---------+-------------------------------+----------+---------
+       1 | Nước ngọt Coca-Cola lon 320ml | 10000.00 |     100
+(1 row)
+
+ so_hang_hoa
+-------------
+          40
+(1 row)
+
+ so_phieu_nhap
+---------------
+            80
+(1 row)
+
+============================================================================
+HOAN TAT KIEM THU PHAN CUA LUY
+============================================================================
+BEGIN
+           buoc
+--------------------------
+ --- TRUOC KICH BAN A ---
+(1 row)
+
+ ma_hang |           ten_hang            | ton_kho
+---------+-------------------------------+---------
+       1 | Nước ngọt Coca-Cola lon 320ml |     100
+       2 | Trà xanh Không Độ chai 455ml  |     100
+       3 | Sữa tươi Vinamilk 100% hộp 1L |     100
+(3 rows)
+
+ so_hoa_don_truoc_a
+--------------------
+                220
+(1 row)
+
+psql:database/07_tests.sql:1208: NOTICE:  Kich ban A THANH CONG - Ma hoa don vua tao: 227
+DO
+          buoc
+------------------------
+ --- SAU KICH BAN A ---
+(1 row)
+
+ ma_hang |           ten_hang            | ton_kho
+---------+-------------------------------+---------
+       1 | Nước ngọt Coca-Cola lon 320ml |      95
+       2 | Trà xanh Không Độ chai 455ml  |      90
+       3 | Sữa tươi Vinamilk 100% hộp 1L |      80
+(3 rows)
+
+ ma_hoa_don | ma_khach | tong_tien | trang_thai
+------------+----------+-----------+------------
+        227 |        1 | 890000.00 | da_lap
+(1 row)
+
+           buoc
+--------------------------
+ --- TRUOC KICH BAN B ---
+(1 row)
+
+ ma_hang |           ten_hang            | ton_kho
+---------+-------------------------------+---------
+       1 | Nước ngọt Coca-Cola lon 320ml |      95
+       2 | Trà xanh Không Độ chai 455ml  |      90
+       3 | Sữa tươi Vinamilk 100% hộp 1L |      80
+(3 rows)
+
+ so_hoa_don_truoc_b
+--------------------
+                221
+(1 row)
+
+psql:database/07_tests.sql:1250: NOTICE:  Kich ban B DA CHAN & ROLLBACK DUNG - Loi: Mat hang 3 khong du ton kho (ton hien tai: 80, can ban: 500). Toan bo hoa don bi huy.
+DO
+          buoc
+------------------------
+ --- SAU KICH BAN B ---
+(1 row)
+
+ ma_hang |           ten_hang            | ton_kho
+---------+-------------------------------+---------
+       1 | Nước ngọt Coca-Cola lon 320ml |      95
+       2 | Trà xanh Không Độ chai 455ml  |      90
+       3 | Sữa tươi Vinamilk 100% hộp 1L |      80
+(3 rows)
+
+ so_hoa_don_sau_b
+------------------
+              221
+(1 row)
+
+psql:database/07_tests.sql:1279: NOTICE:  Kich ban C THANH CONG - Huy hoa don ma 227 thanh cong; da hoan kho 3 mat hang (tong 35 don vi).
+DO
+          buoc
+------------------------
+ --- SAU KICH BAN C ---
+(1 row)
+
+ ma_hang |           ten_hang            | ton_kho
+---------+-------------------------------+---------
+       1 | Nước ngọt Coca-Cola lon 320ml |     100
+       2 | Trà xanh Không Độ chai 455ml  |     100
+       3 | Sữa tươi Vinamilk 100% hộp 1L |     100
+(3 rows)
+
+ ma_hoa_don | ma_khach | tong_tien | trang_thai
+------------+----------+-----------+------------
+        227 |        1 | 890000.00 | da_huy
+(1 row)
+
+psql:database/07_tests.sql:1305: NOTICE:  Test 1 (KH khong ton tai) DAT - Loi: Khach hang co ma 99999 khong ton tai.
+DO
+psql:database/07_tests.sql:1315: NOTICE:  Test 2 (DS rong) DAT - Loi: Danh sach mat hang phai la mang JSONB khong rong.
+DO
+psql:database/07_tests.sql:1325: NOTICE:  Test 3 (So luong <= 0) DAT - Loi: So luong cua mat hang 1 phai lon hon 0 (gia tri nhan: 0).
+DO
+psql:database/07_tests.sql:1335: NOTICE:  Test 4 (Ma hang khong ton tai) DAT - Loi: Mat hang co ma 99999 khong ton tai.
+DO
+ROLLBACK
+
+============================================================================
+BAT DAU KIEM THU PHAN CUA SANG (sp_huy_hoa_don, trg_kiem_soat_chi_tiet)
+============================================================================
+[7] Kiem thu thu tuc sp_huy_hoa_don:
+BEGIN
+psql:database/07_tests.sql:1403: NOTICE:  PASS [TC_HD_HUY_01]: Huy hoa don ma 1 thanh cong; da hoan kho 3 mat hang (tong 7 don vi).. Tong ton truoc=198, hoan=7, sau=205 (giu nguyen 3 dong chi tiet).
+DO
+ROLLBACK
+psql:database/07_tests.sql:1427: NOTICE:  PASS [TC_HD_HUY_02]: Da chan huy hoa don khong ton tai (Hoa don ma 999999 khong ton tai.).
+DO
+BEGIN
+psql:database/07_tests.sql:1477: NOTICE:  PASS [TC_HD_HUY_03]: Da chan huy trung ca HD 201 va HD 1 lan 2; ton kho ma_hang 4 giu nguyen = 91.
+DO
+ROLLBACK
+psql:database/07_tests.sql:1501: NOTICE:  PASS [TC_HD_HUY_04]: Da chan ma hoa don NULL (Ma hoa don khong duoc de trong (NULL).).
+DO
+[8] Kiem thu trigger trg_kiem_soat_chi_tiet:
+psql:database/07_tests.sql:1545: NOTICE:  Trigger chan UPDATE dung mong doi: Khong the sua chi tiet cua hoa don ma 201 vi hoa don da bi huy.
+psql:database/07_tests.sql:1545: NOTICE:  PASS [TC_CT_01]: Da chan UPDATE chi tiet hoa don 201 da huy (so_luong giu nguyen = 2).
+DO
+psql:database/07_tests.sql:1575: NOTICE:  Trigger chan DELETE dung mong doi: Khong the xoa chi tiet cua hoa don ma 201 vi hoa don da bi huy.
+psql:database/07_tests.sql:1575: NOTICE:  PASS [TC_CT_02]: Da chan DELETE chi tiet hoa don 201 da huy (3 dong giu nguyen).
+DO
+BEGIN
+psql:database/07_tests.sql:1627: NOTICE:  PASS [TC_CT_03]: Cho phep UPDATE (sl 3 -> 4) va DELETE chi tiet cua hoa don da_lap.
+DO
+ROLLBACK
+============================================================================
+HOAN TAT KIEM THU PHAN CUA SANG
+============================================================================
+BEGIN
+psql:database/07_tests.sql:1684: NOTICE:  PASS KH01 ma_khach=61
+psql:database/07_tests.sql:1684: NOTICE:  PASS KH02 22023
+psql:database/07_tests.sql:1684: NOTICE:  PASS KH03 23505
+psql:database/07_tests.sql:1684: NOTICE:  PASS KH04
+psql:database/07_tests.sql:1684: NOTICE:  PASS KH05 Q0001
+psql:database/07_tests.sql:1684: NOTICE:  PASS KH06
+DO
+ROLLBACK
